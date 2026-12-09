@@ -1,0 +1,93 @@
+{
+  "clauses": [
+    {
+      "excerpt": "All maps are complex-linear endomorphisms of $M_d(\\mathbb C)$. Complete positivity means that every finite matrix amplification $\\Phi\\otimes\\mathrm{id}_{M_n}$ preserves positive semidefiniteness. The channel $\\Upsilon$ is completely positive and satisfies $\\operatorname{Tr}(\\Upsilon(X))=\\operatorname{Tr}(X)$ for all $X$ and $\\Upsilon(I_d)=I_d$.",
+      "id": "domain-and-channel",
+      "lean_fragment": "abbrev MarquezGonzalezStrongFilter.Mat (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\n\nopen MarquezGonzalezStrongFilter\n\nabbrev MarquezGonzalezStrongFilter.Map (d : ℕ) := Mat d →ₗ[ℂ] Mat d\n\n/-- The amplification by the identity on `n × n` matrices. Its product basis is\nreindexed from pairs of matrix-unit indices to matrix units on `Fin d × Fin n`. -/\nnoncomputable def MarquezGonzalezStrongFilter.amplify {d : ℕ} (F : Map d) (n : ℕ) :\n    Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ →ₗ[ℂ]\n      Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ :=\n  let tensorBasis := Module.Basis.tensorProduct\n    (Matrix.stdBasis ℂ (Fin d) (Fin d)) (Matrix.stdBasis ℂ (Fin n) (Fin n))\n  let productBasis := Matrix.stdBasis ℂ (Fin d × Fin n) (Fin d × Fin n)\n  let reindex := Equiv.prodProdProdComm (Fin d) (Fin d) (Fin n) (Fin n)\n  let tensorMap := TensorProduct.map F (LinearMap.id : Map n)\n  Matrix.toLin productBasis productBasis\n    (Matrix.reindex reindex reindex (LinearMap.toMatrix tensorBasis tensorBasis tensorMap))\n\n/-- Complete positivity requires positivity of every finite amplification. -/\ndef MarquezGonzalezStrongFilter.IsCP {d : ℕ} (F : Map d) : Prop :=\n  ∀ (n : ℕ) ⦃X : Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ⦄,\n    X.PosSemidef → (amplify F n X).PosSemidef\n\ndef MarquezGonzalezStrongFilter.IsUnitalChannel {d : ℕ} (F : Map d) : Prop :=\n  (IsCP F ∧ ∀ X, Matrix.trace (F X) = Matrix.trace X) ∧ F 1 = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer $d\\ge 2$ and every unital quantum channel $\\Upsilon$ on $M_d(\\mathbb C)$, do there exist completely positive maps $\\mathcal L,\\mathcal R$ on $M_d(\\mathbb C)$, each with a two-sided completely positive inverse, such that $\\Upsilon^T=\\mathcal L\\circ\\Upsilon\\circ\\mathcal R$?",
+      "id": "dimension-and-universal-claim",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (d : ℕ), 2 ≤ d →\n    ∀ F : MarquezGonzalezStrongFilter.Map d, MarquezGonzalezStrongFilter.IsUnitalChannel F →\n      ∀ (S : Type) [Fintype S] (K : S → MarquezGonzalezStrongFilter.Mat d),\n        F = MarquezGonzalezStrongFilter.ofKraus K →\n        ∃ L R : MarquezGonzalezStrongFilter.Map d,\n          MarquezGonzalezStrongFilter.HasCPInverse L ∧\n          MarquezGonzalezStrongFilter.HasCPInverse R ∧\n          MarquezGonzalezStrongFilter.ofKraus (fun i => (K i)ᵀ) = L ∘ₗ F ∘ₗ R",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In a fixed basis, any finite Kraus family with $\\Upsilon(X)=\\sum_i K_i X K_i^\\dagger$ gives the same channel transpose $\\Upsilon^T(X)=\\sum_i K_i^T X\\overline{K_i}$.",
+      "id": "finite-kraus-transpose",
+      "lean_fragment": "/-- The complex-linear map associated with a finite Kraus family. -/\nnoncomputable def MarquezGonzalezStrongFilter.ofKraus {d : ℕ} {S : Type} [Fintype S]\n    (K : S → Mat d) : Map d :=\n  ∑ i : S, {\n    toFun X := K i * X * (K i)ᴴ\n    map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]\n    map_smul' c X := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]\n  }\n\n/-- Márquez González, arXiv:2609.18803v1, §VI, Eq. (47), with the channel\ntranspose given by §II.D, Eqs. (15)–(16). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ), 2 ≤ d →\n    ∀ F : MarquezGonzalezStrongFilter.Map d, MarquezGonzalezStrongFilter.IsUnitalChannel F →\n      ∀ (S : Type) [Fintype S] (K : S → MarquezGonzalezStrongFilter.Mat d),\n        F = MarquezGonzalezStrongFilter.ofKraus K →\n        ∃ L R : MarquezGonzalezStrongFilter.Map d,\n          MarquezGonzalezStrongFilter.HasCPInverse L ∧\n          MarquezGonzalezStrongFilter.HasCPInverse R ∧\n          MarquezGonzalezStrongFilter.ofKraus (fun i => (K i)ᵀ) = L ∘ₗ F ∘ₗ R",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The filters may change the trace. The factorization and both inverse identities are equalities of maps on all matrices.",
+      "id": "filters-and-map-equality",
+      "lean_fragment": "/-- A completely positive filter with a two-sided completely positive inverse. -/\ndef MarquezGonzalezStrongFilter.HasCPInverse {d : ℕ} (F : Map d) : Prop :=\n  IsCP F ∧ ∃ G : Map d, IsCP G ∧ (∀ X, G (F X) = X) ∧ (∀ X, F (G X) = X)\n\n/-- The complex-linear map associated with a finite Kraus family. -/\nnoncomputable def MarquezGonzalezStrongFilter.ofKraus {d : ℕ} {S : Type} [Fintype S]\n    (K : S → Mat d) : Map d :=\n  ∑ i : S, {\n    toFun X := K i * X * (K i)ᴴ\n    map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]\n    map_smul' c X := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]\n  }\n\n/-- Márquez González, arXiv:2609.18803v1, §VI, Eq. (47), with the channel\ntranspose given by §II.D, Eqs. (15)–(16). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ), 2 ≤ d →\n    ∀ F : MarquezGonzalezStrongFilter.Map d, MarquezGonzalezStrongFilter.IsUnitalChannel F →\n      ∀ (S : Type) [Fintype S] (K : S → MarquezGonzalezStrongFilter.Mat d),\n        F = MarquezGonzalezStrongFilter.ofKraus K →\n        ∃ L R : MarquezGonzalezStrongFilter.Map d,\n          MarquezGonzalezStrongFilter.HasCPInverse L ∧\n          MarquezGonzalezStrongFilter.HasCPInverse R ∧\n          MarquezGonzalezStrongFilter.ofKraus (fun i => (K i)ᵀ) = L ∘ₗ F ∘ₗ R",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-35bfa47053b61466010d397fa59b57b33ed6dded",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target spells out the universal dimension and channel quantifiers and the two inverse conditions. The cited TrureTuring theorem supplies the three-dimensional obstruction.",
+      "credit": "Samuel A. Márquez González posed Eq. (47) and established the unital qubit case. The TrureTuring contributors formalized the qutrit counterexample. The matrix amplification and Kraus construction are adapted from Alex Meiburg’s Physlib definitions.",
+      "motivation": "The question asks whether the strong filter relation available for unital qubit channels extends to higher-dimensional channels.",
+      "statement": "For every integer $d\\ge 2$ and every unital quantum channel $\\Upsilon$ on $M_d(\\mathbb C)$, do there exist completely positive maps $\\mathcal L,\\mathcal R$ on $M_d(\\mathbb C)$, each with a two-sided completely positive inverse, such that $\\Upsilon^T=\\mathcal L\\circ\\Upsilon\\circ\\mathcal R$?",
+      "title": "Márquez González’s strong CP-filter equivalence question for unital qudit channels (Eq. 47)"
+    },
+    "zh": {
+      "contribution": "Lean 目标逐项写出维数与信道的全称量词以及两组逆映射条件。所引 TrureTuring 定理提供三维反例。",
+      "credit": "Samuel A. Márquez González 提出式 (47) 并给出保单位元量子比特信道的情形。三维反例由 TrureTuring 贡献者形式化，矩阵扩张及 Kraus 构造改编自 Alex Meiburg 的 Physlib 定义。",
+      "motivation": "原问题考察适用于保单位元量子比特信道的强滤波等价能否推广到高维信道。",
+      "statement": "对每个整数 $d\\ge 2$ 及 $M_d(\\mathbb C)$ 上每个保单位元量子信道 $\\Upsilon$，是否存在两个同一矩阵代数上的完全正映射 $\\mathcal L,\\mathcal R$，各自有完全正的双侧逆，且满足 $\\Upsilon^T=\\mathcal L\\circ\\Upsilon\\circ\\mathcal R$？",
+      "title": "Márquez González 的保单位元量子信道强完全正滤波等价问题（式 47）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-100707-BB2F-MarquezGonzalezQuditStrongCPFilterTranspose",
+  "review_scope": {
+    "boundary_cases": "主维数 d=2 对应原论文式 (26) 的成立情形，d=3 是现有反例的维数。辅助维数为零时只有零维矩阵，完全正性条件自动成立。",
+    "correspondence": {
+      "conclusion": "存在各有双侧完全正逆的两个完全正滤波，使信道转置等于右滤波、原信道、左滤波依次作用的线性映射。",
+      "correspondence": "标准矩阵单位的重排实现通常的张量扩张。迹对偶对转置的刻画说明所有有限 Kraus 表示给出同一转置信道。",
+      "definitions": "复线性矩阵映射的完全正性以任意有限扩张保持半正定来定义。转置逐个作用于有限 Kraus 族的算子。",
+      "hypotheses": "主维数 d 至少为二。信道须完全正、保迹、保单位元，且所量化的有限 Kraus 族须表示该信道。",
+      "reviewer": "site-review-KjZH60sDdTvtC5VeUy09pMFSVe3ombsS4ncUSDDtV6Q",
+      "scope": "冻结目标保留式 (47) 的正向全称断言。三维反例可用于否证这一断言。式 (48) 的三维弱分解另有题号。",
+      "source_statement": "已直接核读 arXiv:2609.18803v1 的六页 PDF。冻结 README 的 Original statement 与 Definitions and assumptions 对应原论文 §VI 式 (47) 及 §II 的信道、滤波、转置约定。"
+    },
+    "dependencies": "目标使用 Mathlib 的矩阵线性代数和张量积。Kraus 表示定理与迹配对刻画解释纸面定义的对应。固定上游声明供后续题仓 CI 校验否证。",
+    "domains": "信道、滤波与逆映射均为 M_d(C) 到自身的复线性映射。完全正扩张作用于 M_(d n)(C)，矩阵单位用 Fin d × Fin n 编号。",
+    "nonvacuity": "恒等信道在每个允许维数都提供合格输入。有限维 Kraus 表示定理保证其他合格信道也各有可用的有限 Kraus 族。",
+    "preparer": "site-publication-35bfa47053b61466010d397fa59b57b33ed6dded",
+    "reviewer": "site-review-KjZH60sDdTvtC5VeUy09pMFSVe3ombsS4ncUSDDtV6Q",
+    "source_sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7",
+    "target_digest": "819f7bbec3e29ac2a01b264a1d6fee83b49b77f97f955959d8334b9a6931e4cb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Samuel A. Márquez González"
+    ],
+    "locator": "§VI, Eq. (47), printed and PDF p. 5. See also §VII, p. 6.",
+    "path": "README.md",
+    "prior_credit": "Márquez González posed the higher-dimensional question in Eq. (47) and gave the strong equivalence for unital qubit channels in Eq. (26). The TrureTuring contributors formalized a counterexample in dimension three as CPFilterTransposeRefutation.result, which refutes the universal assertion.",
+    "revision": "35bfa47053b61466010d397fa59b57b33ed6dded",
+    "sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7"
+  },
+  "source_digest": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7",
+  "sources": {
+    "README.md": {
+      "sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Complex.Order\nimport Mathlib.LinearAlgebra.Matrix.PosDef\nimport Mathlib.LinearAlgebra.Matrix.Trace\nimport Mathlib.LinearAlgebra.TensorProduct.Matrix\n\n/- The square-matrix amplification and Kraus construction specialize\nAlex Meiburg's Physlib MatrixMap definitions as used in TrureTuring.\nCopyright (c) 2025 Alex Meiburg. Licensed under Apache-2.0. -/\n\nopen scoped BigOperators ComplexOrder Matrix\n\nabbrev MarquezGonzalezStrongFilter.Mat (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\n\nopen MarquezGonzalezStrongFilter\n\nabbrev MarquezGonzalezStrongFilter.Map (d : ℕ) := Mat d →ₗ[ℂ] Mat d\n\n/-- The amplification by the identity on `n × n` matrices. Its product basis is\nreindexed from pairs of matrix-unit indices to matrix units on `Fin d × Fin n`. -/\nnoncomputable def MarquezGonzalezStrongFilter.amplify {d : ℕ} (F : Map d) (n : ℕ) :\n    Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ →ₗ[ℂ]\n      Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ :=\n  let tensorBasis := Module.Basis.tensorProduct\n    (Matrix.stdBasis ℂ (Fin d) (Fin d)) (Matrix.stdBasis ℂ (Fin n) (Fin n))\n  let productBasis := Matrix.stdBasis ℂ (Fin d × Fin n) (Fin d × Fin n)\n  let reindex := Equiv.prodProdProdComm (Fin d) (Fin d) (Fin n) (Fin n)\n  let tensorMap := TensorProduct.map F (LinearMap.id : Map n)\n  Matrix.toLin productBasis productBasis\n    (Matrix.reindex reindex reindex (LinearMap.toMatrix tensorBasis tensorBasis tensorMap))\n\n/-- Complete positivity requires positivity of every finite amplification. -/\ndef MarquezGonzalezStrongFilter.IsCP {d : ℕ} (F : Map d) : Prop :=\n  ∀ (n : ℕ) ⦃X : Matrix (Fin d × Fin n) (Fin d × Fin n) ℂ⦄,\n    X.PosSemidef → (amplify F n X).PosSemidef\n\ndef MarquezGonzalezStrongFilter.IsUnitalChannel {d : ℕ} (F : Map d) : Prop :=\n  (IsCP F ∧ ∀ X, Matrix.trace (F X) = Matrix.trace X) ∧ F 1 = 1\n\n/-- A completely positive filter with a two-sided completely positive inverse. -/\ndef MarquezGonzalezStrongFilter.HasCPInverse {d : ℕ} (F : Map d) : Prop :=\n  IsCP F ∧ ∃ G : Map d, IsCP G ∧ (∀ X, G (F X) = X) ∧ (∀ X, F (G X) = X)\n\n/-- The complex-linear map associated with a finite Kraus family. -/\nnoncomputable def MarquezGonzalezStrongFilter.ofKraus {d : ℕ} {S : Type} [Fintype S]\n    (K : S → Mat d) : Map d :=\n  ∑ i : S, {\n    toFun X := K i * X * (K i)ᴴ\n    map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]\n    map_smul' c X := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]\n  }\n\n/-- Márquez González, arXiv:2609.18803v1, §VI, Eq. (47), with the channel\ntranspose given by §II.D, Eqs. (15)–(16). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ), 2 ≤ d →\n    ∀ F : MarquezGonzalezStrongFilter.Map d, MarquezGonzalezStrongFilter.IsUnitalChannel F →\n      ∀ (S : Type) [Fintype S] (K : S → MarquezGonzalezStrongFilter.Mat d),\n        F = MarquezGonzalezStrongFilter.ofKraus K →\n        ∃ L R : MarquezGonzalezStrongFilter.Map d,\n          MarquezGonzalezStrongFilter.HasCPInverse L ∧\n          MarquezGonzalezStrongFilter.HasCPInverse R ∧\n          MarquezGonzalezStrongFilter.ofKraus (fun i => (K i)ᵀ) = L ∘ₗ F ∘ₗ R\n",
+    "state": "preparing",
+    "target_digest": "819f7bbec3e29ac2a01b264a1d6fee83b49b77f97f955959d8334b9a6931e4cb"
+  },
+  "target_id": "proposition"
+}

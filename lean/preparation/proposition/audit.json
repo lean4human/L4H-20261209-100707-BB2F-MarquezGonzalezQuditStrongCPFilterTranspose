@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "主维数下界为二。辅助维数零时矩阵空间只有一个元素，半正定性条件自动成立。",
+      "clause": "domain-and-channel",
+      "conclusion": "通过全部三项条件的映射进入主命题的 Kraus 族和滤波分解量化。",
+      "definitions": "矩阵的行列均由 Fin d 标记。amplify 将 F 与辅助系统的恒等映射作张量积，经标准矩阵单位重排到乘积指标。",
+      "dependencies": "用 Mathlib 的复矩阵、线性映射、张量积、迹和半正定性表达信道及其扩张，形式化沿用 Physlib 的矩阵扩张构造。",
+      "hypotheses": "IsUnitalChannel 同时要求每一有限扩张保持半正定、每个矩阵的迹不变，以及单位矩阵的像仍是单位矩阵。",
+      "nonvacuity": "每个允许维数的恒等信道都是完全正、保迹且保单位元的，单个单位矩阵给出其 Kraus 族。",
+      "quantifiers": "自然数维数 d 满足 d≥2，对该维数的每个复线性信道量化，矩阵元素与输入并无抽样限制。",
+      "scope_and_credit": "信道约定见原论文 §II.A，式 (47) 再加保单位元条件。Physlib 构造归 Alex Meiburg，三维否证归 TrureTuring。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "收入论文式 (26) 处理的 d=2，使目标表述为 d≥2。Eq. (47) 的高维问题可由 d=3 的反例否证。",
+      "clause": "dimension-and-universal-claim",
+      "conclusion": "结论要求两个带双侧完全正逆的滤波，转置信道等于先右滤波、再原信道、最后左滤波的复合。",
+      "definitions": "正向命题以矩阵复线性映射作为信道和滤波的共同类型，并以转置后 Kraus 族生成的映射表示信道转置。",
+      "dependencies": "对应依赖有限维 Kraus 表示定理及转置与表示无关。候选解答把冻结全称命题特化到 d=3 后调用固定声明。",
+      "hypotheses": "信道须完全正、保迹且保单位元，所选 Kraus 族须在全矩阵空间给出该信道。",
+      "nonvacuity": "完全正的有限维信道有有限 Kraus 表示。任一有限指标集可重编号到 Fin，其类型可放在目标量化的 Type 中。",
+      "quantifiers": "对每个 d≥2、每个合格信道及每个表示该信道的有限 Kraus 族量化，随后才存在地量化左右滤波。",
+      "scope_and_credit": "正向普遍命题来自 Márquez González §VI 式 (47)。Eq. (48) 是另一种滤波条件，有独立的题号和证明。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "空 Kraus 族生成零映射，在 d≥2 时与保单位元条件冲突。有限族可含零算子或冗余算子。",
+      "clause": "finite-kraus-transpose",
+      "conclusion": "转置在等式左端，右端为 L 复合 F 再复合 R。固定基下各 Kraus 族所得左端相同。",
+      "definitions": "ofKraus 对 Kᵢ X Kᵢ† 求和。将 Kᵢ 替换为 Kᵢᵀ 后，其共轭转置为原 Kᵢ 的逐元素共轭。",
+      "dependencies": "表示无关性可由迹配对的非退化性看出。若 F*(Y) 为迹对偶，则左端为 (F*(Xᵀ))ᵀ，完全由 F 决定。",
+      "hypotheses": "须先有 F 等于原 Kraus 族生成的复线性映射，矩阵的转置均在同一固定基下计算。",
+      "nonvacuity": "有限维 CP 映射的 Choi 矩阵半正定，其谱分解产生有限 Kraus 族，故该表示条件对每个合格信道可满足。",
+      "quantifiers": "每个有限指标类型、其有限性实例和指标到方阵的映射均被量化。存在的滤波可依给定的信道和表示选择。",
+      "scope_and_credit": "Kraus 转置取自原论文 §II.D 式 (15)–(16)。固定上游在 result 内部也证明了三维表示无关性。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "恒等映射是合法滤波。任意非零可逆矩阵 A 给出的合同 X ↦ A X A† 也合法，其逆由 A⁻¹ 给出。",
+      "clause": "filters-and-map-equality",
+      "conclusion": "整条分解等式是复线性映射等式，其作用等于对每个矩阵先用 R，再用 F，最后用 L。",
+      "definitions": "HasCPInverse 要求滤波与逆都完全正，且先用滤波再用其逆和相反顺序都逐点等于恒等映射。",
+      "dependencies": "分解使用 Mathlib 的 LinearMap 复合与外延等式。逆的两条恒等式直接记录于冻结定义。",
+      "hypotheses": "左右滤波的域和值域均与信道相同。保迹与保单位元条件只约束 F，滤波与其逆的限制是完全正性与双侧互逆。",
+      "nonvacuity": "例如恒等信道及其信道转置具有同一恒等映射，取两个恒等滤波就能满足对应分解义务。",
+      "quantifiers": "每个合格信道及其有限 Kraus 表示要求存在左右滤波。对每个滤波另存在一个逆，逆等式量化所有矩阵。",
+      "scope_and_credit": "Márquez González 式 (47) 同时要求两个可逆 CP 滤波及其 CP 逆。三维否证同时排除全部满足这些条件的配对。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "e905688b7e1dd126e62d41eb5e31b2db4400863c18a01ad34807e9abc61860d5",
+  "repository": "lean4human/L4H-20261209-100707-BB2F-MarquezGonzalezQuditStrongCPFilterTranspose",
+  "reviewer_operation": "site-review-KjZH60sDdTvtC5VeUy09pMFSVe3ombsS4ncUSDDtV6Q",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "冻结 README 的式 (47) 问题及定义段分别锚定了维数、复矩阵域、完全正性、保迹和保单位元、有限 Kraus 表示、信道转置、两组逆以及整个复合等式。有限维 Kraus 表示存在，迹对偶保证转置与所选表示无关，因此在目标中对每个表示量化仍对应同一个纸面问题。原文先处理 d=2，后提出高维问题。这里将 d=2 与高维一起量化，固定上游的 d=3 反例直接否证全称式。",
+  "source_digest": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7",
+  "target_id": "proposition"
+}
