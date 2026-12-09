@@ -9,5 +9,33 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-100707-BB2F-MarquezGonzalezQuditStrongCPFilterTranspose",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every integer $d\\ge 2$ and every unital quantum channel $\\Upsilon$ on $M_d(\\mathbb C)$, do there exist completely positive maps $\\mathcal L,\\mathcal R$ on $M_d(\\mathbb C)$, each with a two-sided completely positive inverse, such that $\\Upsilon^T=\\mathcal L\\circ\\Upsilon\\circ\\mathcal R$?",
+          "title": "Márquez González’s strong CP-filter equivalence question for unital qudit channels (Eq. 47)",
+          "value": "The question tests whether the exact relation to the channel transpose used for unital qubit channels extends to higher dimensions. The qutrit obstruction comes from the impossibility of making the channel’s whole range diagonal by an invertible congruence."
+        },
+        "zh": {
+          "statement": "对每个整数 $d\\ge 2$ 及 $M_d(\\mathbb C)$ 上每个保单位元量子信道 $\\Upsilon$，是否存在两个同一矩阵代数上的完全正映射 $\\mathcal L,\\mathcal R$，各自有完全正的双侧逆，且满足 $\\Upsilon^T=\\mathcal L\\circ\\Upsilon\\circ\\mathcal R$？",
+          "title": "Márquez González 的保单位元量子信道强完全正滤波等价问题（式 47）",
+          "value": "该问题考察保单位元量子比特信道与其信道转置之间的等价关系是否能推广到更高维。三维反例的障碍在于，可逆合同变换无法把该信道的整个值域变成对角矩阵。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Samuel A. Márquez González"
+        ],
+        "locator": "§VI, Eq. (47), printed and PDF p. 5. See also §VII, p. 6.",
+        "path": "README.md",
+        "prior_credit": "Márquez González posed the higher-dimensional question in Eq. (47) and gave the strong equivalence for unital qubit channels in Eq. (26). The TrureTuring contributors formalized a counterexample in dimension three as CPFilterTransposeRefutation.result, which refutes the universal assertion.",
+        "revision": "35bfa47053b61466010d397fa59b57b33ed6dded",
+        "sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7"
+      },
+      "state": "preparing",
+      "target_digest": "819f7bbec3e29ac2a01b264a1d6fee83b49b77f97f955959d8334b9a6931e4cb"
+    }
+  }
 }
