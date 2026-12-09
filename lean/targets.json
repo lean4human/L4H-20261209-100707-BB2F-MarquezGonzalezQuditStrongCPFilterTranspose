@@ -24,6 +24,30 @@
           "value": "该问题考察保单位元量子比特信道与其信道转置之间的等价关系是否能推广到更高维。三维反例的障碍在于，可逆合同变换无法把该信道的整个值域变成对角矩阵。"
         }
       },
+      "review": {
+        "boundary_cases": "主维数 d=2 对应原论文式 (26) 的成立情形，d=3 是现有反例的维数。辅助维数为零时只有零维矩阵，完全正性条件自动成立。",
+        "correspondence": {
+          "conclusion": "存在各有双侧完全正逆的两个完全正滤波，使信道转置等于右滤波、原信道、左滤波依次作用的线性映射。",
+          "correspondence": "标准矩阵单位的重排实现通常的张量扩张。迹对偶对转置的刻画说明所有有限 Kraus 表示给出同一转置信道。",
+          "definitions": "复线性矩阵映射的完全正性以任意有限扩张保持半正定来定义。转置逐个作用于有限 Kraus 族的算子。",
+          "hypotheses": "主维数 d 至少为二。信道须完全正、保迹、保单位元，且所量化的有限 Kraus 族须表示该信道。",
+          "reviewer": "site-review-KjZH60sDdTvtC5VeUy09pMFSVe3ombsS4ncUSDDtV6Q",
+          "scope": "冻结目标保留式 (47) 的正向全称断言。三维反例可用于否证这一断言。式 (48) 的三维弱分解另有题号。",
+          "source_statement": "已直接核读 arXiv:2609.18803v1 的六页 PDF。冻结 README 的 Original statement 与 Definitions and assumptions 对应原论文 §VI 式 (47) 及 §II 的信道、滤波、转置约定。"
+        },
+        "dependencies": "目标使用 Mathlib 的矩阵线性代数和张量积。Kraus 表示定理与迹配对刻画解释纸面定义的对应。固定上游声明供后续题仓 CI 校验否证。",
+        "domains": "信道、滤波与逆映射均为 M_d(C) 到自身的复线性映射。完全正扩张作用于 M_(d n)(C)，矩阵单位用 Fin d × Fin n 编号。",
+        "evidence": {
+          "audit_sha256": "252877e84b707ec8dc3d1b86a097f15229a373c1f4b74ca7f1ffbf6352e937a5",
+          "owner_pull_request": 1,
+          "proposal_sha256": "e905688b7e1dd126e62d41eb5e31b2db4400863c18a01ad34807e9abc61860d5"
+        },
+        "nonvacuity": "恒等信道在每个允许维数都提供合格输入。有限维 Kraus 表示定理保证其他合格信道也各有可用的有限 Kraus 族。",
+        "preparer": "site-publication-35bfa47053b61466010d397fa59b57b33ed6dded",
+        "reviewer": "site-review-KjZH60sDdTvtC5VeUy09pMFSVe3ombsS4ncUSDDtV6Q",
+        "source_sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7",
+        "target_digest": "819f7bbec3e29ac2a01b264a1d6fee83b49b77f97f955959d8334b9a6931e4cb"
+      },
       "source": {
         "authors": [
           "Samuel A. Márquez González"
@@ -34,7 +58,7 @@
         "revision": "35bfa47053b61466010d397fa59b57b33ed6dded",
         "sha256": "0a592ef3081c9ae3ffe78499fcf6769d3227b0309305ea422237411333da2cc7"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "819f7bbec3e29ac2a01b264a1d6fee83b49b77f97f955959d8334b9a6931e4cb"
     }
   }
